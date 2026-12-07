@@ -3,12 +3,14 @@ import styled from 'styled-components';
 
 const ClockContainer = styled.div`
   color: var(--text-color);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 `;
 
 const Clock: React.FC = () => {
-  const [time, setTime] = useState(new Date());
+  const [time, setTime] = useState(() => new Date());
 
   useEffect(() => {
     const timerId = setInterval(() => {
@@ -22,7 +24,7 @@ const Clock: React.FC = () => {
 
   return (
     <ClockContainer>
-      {time.toLocaleTimeString()}
+      {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
     </ClockContainer>
   );
 };

@@ -14,32 +14,43 @@ const IconContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 90px;
-  margin: 10px;
-  padding: 8px;
+  justify-content: flex-start;
+  width: 84px;
+  height: 92px;
+  padding: 8px 6px;
   cursor: pointer;
   text-align: center;
   color: var(--text-color);
-  border-radius: 5px;
-  transition: background-color 0.2s ease;
-  user-select: none; 
-  -webkit-user-drag: none; 
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  user-select: none;
+  -webkit-user-drag: none;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
   }
-  
+
+  &:active {
+    transform: scale(0.97);
+  }
+
   img {
-    width: 48px;
-    height: 48px;
-    margin-bottom: 8px;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 6px;
     user-select: none;
     -webkit-user-drag: none;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
   }
 
   span {
-    font-size: 13px;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
     word-break: break-word;
   }
 `;
@@ -47,13 +58,13 @@ const IconContainer = styled.div`
 const Icon: React.FC<IconProps> = ({ app, onDoubleClick, position, onDragStop }) => {
   return (
     <Rnd
-      size={{ width: 90, height: 90 }}
+      size={{ width: 84, height: 92 }}
       position={{ x: position.x, y: position.y }}
       onDragStop={(_, d) => onDragStop(app.id, d.x, d.y)}
       enableResizing={false}
       bounds="parent"
     >
-      <IconContainer onDoubleClick={onDoubleClick}>
+      <IconContainer onDoubleClick={onDoubleClick} title={`Double-click to open ${app.title}`}>
         <img src={app.icon} alt={app.title} />
         <span>{app.title}</span>
       </IconContainer>

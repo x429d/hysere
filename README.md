@@ -1,39 +1,68 @@
 # Hysere
 
-Hysere is a modern desktop environment simulation built using React and TypeScript. It aims to replicate the look and feel of a traditional operating system interface within a web browser, providing a dynamic and interactive user experience.
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Zustand](https://img.shields.io/badge/Zustand-5-443e38)](https://zustand-demo.pmnd.rs/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+Hysere is a browser-based desktop operating system environment built with React, TypeScript, Zustand, and Styled Components. It provides a draggable, resizable window manager, persistent desktop layout, customizable themes, and a suite of built-in applications.
 
 ## Features
 
-- **Window Management:** Drag, resize, minimize, and maximize windows.
-- **Taskbar:** A functional taskbar displaying open applications.
-- **Start Menu:** A customizable start menu for launching applications.
-- **Desktop Icons:** Interactive icons on the desktop.
-- **Themed Applications:** Includes several pre-built applications like a Notepad, About section, and examples of React and Vite apps.
+- **Window Manager:** Drag, resize, minimize, maximize/restore (double-click titlebar or use window controls), cascade new windows, and manage focus/z-index stacking.
+- **Desktop & Context Menu:** Draggable grid-snapping desktop icons with `localStorage` persistence, optional dot-grid overlay, and right-click context menu for quick actions.
+- **Taskbar & Start Menu:** Glassmorphic taskbar with active/minimized window indicators, click-to-toggle focus/minimize, searchable Start Menu, and `Esc` shortcut support.
+- **Clock & Calendar Widget:** Live taskbar clock with an interactive monthly calendar popup and quick jump to today.
+- **Personalization:** Four built-in wallpapers (*Obsidian Slate*, *Aurora Night*, *Midnight Ember*, *Nordic Deep*) and selectable accent colors persisted locally.
 
-## Technologies Used
+## Built-in Applications
 
-- **React:** A JavaScript library for building user interfaces.
-- **TypeScript:** A typed superset of JavaScript that compiles to plain JavaScript.
-- **Vite:** A fast build tool that provides an extremely fast development experience.
-- **CSS Modules / Styled Components:** For scoped and maintainable styling.
-- **Zustand (or similar state management):** For efficient state management across the application.
+| App | Description |
+| --- | --- |
+| **Terminal** | Interactive shell with `help`, `neofetch`, `ls`, `open <app>`, `theme <name>`, `date`, `whoami`, `echo`, `clear`, and command history (`↑`/`↓`). |
+| **Notepad** | Text editor with `localStorage` auto-save, `.txt` download, clipboard copy, word/character count, and Mono/Sans font toggle. |
+| **Calculator** | Arithmetic calculator with full keyboard input support when focused. |
+| **Settings** | Wallpaper picker, accent color swatches, desktop dot-grid toggle, and icon layout reset. |
+| **About** | System overview, runtime stack, and version details. |
+| **React App / Vite App** | Interactive React 19 state sandbox and Vite environment card. |
+
+## Tech Stack
+
+- **UI & State:** React 19, TypeScript, Zustand
+- **Styling:** Styled Components
+- **Windowing & Drag:** `react-rnd`
+- **Tooling:** Vite 7, ESLint 9
 
 ## Getting Started
 
-To run this project locally, follow these steps:
+```bash
+git clone https://github.com/x429d/hysere.git
+cd hysere
+npm install
+npm run dev
+```
 
-1.  **Clone the repository:**
-    ```bash
-    git clone ... 
-    cd hysere
-    ```
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
-3.  **Start the development server:**
-    ```bash
-    npm run dev
-    ```
+### Scripts
 
-This will open the application in your browser at `http://localhost:5173` (or another available port).
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check (`tsc -b`) and build for production |
+| `npm run lint` | Run ESLint with `--max-warnings 0` |
+| `npm run preview` | Preview the production build locally |
+
+## Project Structure
+
+```text
+src/
+├── apps/                 # Built-in desktop applications & app registry
+├── components/system/    # Desktop, Window, Taskbar, StartMenu, Icon, Clock widgets
+├── store/                # Zustand store for windows, icons, and theme persistence
+├── styles/               # Global styles, CSS variables, and wallpaper presets
+└── types/                # Shared TypeScript interfaces
+```
+
+## License
+
+[MIT](LICENSE)

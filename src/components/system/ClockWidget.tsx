@@ -2,103 +2,138 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 
 const ClockWidgetContainer = styled.div`
-  padding: 25px 30px;
-  background: var(--secondary-bg);
+  width: 316px;
+  padding: 20px;
+  background: var(--surface-elevated);
+  backdrop-filter: blur(20px);
   border-radius: 12px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-  text-align: center;
-  border: 1px solid rgba(97, 218, 251, 0.2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--border-color);
   color: var(--text-color);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   display: flex;
   flex-direction: column;
   align-items: center;
 `;
 
 const TimeDisplay = styled.div`
-  font-size: 3.5em;
+  font-size: 2.25rem;
   font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--accent-color);
-  margin-bottom: 12px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  letter-spacing: -1px;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
 `;
 
 const DateDisplay = styled.div`
-  font-size: 1.3em;
+  font-size: 13px;
   color: var(--text-color-light);
-  opacity: 0.8;
-  font-weight: 400;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 `;
 
 const CalendarContainer = styled.div`
   width: 100%;
-  max-width: 300px;
-  margin-top: 15px;
-  border-top: 1px solid rgba(97, 218, 251, 0.1);
-  padding-top: 15px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 14px;
 `;
 
 const CalendarHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
-  font-size: 1.1em;
+  margin-bottom: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-color);
+`;
+
+const HeaderNav = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 4px;
 `;
 
 const NavButton = styled.button`
-  background: none;
-  border: none;
-  color: var(--accent-color);
-  font-size: 1.5em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+  color: var(--text-color);
+  font-size: 13px;
   cursor: pointer;
-  padding: 5px;
-  border-radius: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background-color 0.12s ease;
+
   &:hover {
-    background: rgba(97, 218, 251, 0.1);
+    background: rgba(255, 255, 255, 0.12);
   }
 `;
 
 const DaysOfWeek = styled.div`
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  font-weight: 600;
-  color: var(--text-color-light);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 `;
 
 const DayName = styled.div`
   text-align: center;
-  padding: 5px 0;
-  font-size: 0.9em;
+  padding: 4px 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-color-light);
 `;
 
 const CalendarGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-  min-height: 240px;
+  gap: 4px;
 `;
 
-const CalendarDay = styled.div<{ isCurrentMonth: boolean; isToday: boolean; }>`
-  padding: 8px 0;
+const CalendarDay = styled.button<{
+  $isCurrentMonth: boolean;
+  $isToday: boolean;
+  $isSelected: boolean;
+}>`
+  padding: 6px 0;
   text-align: center;
-  border-radius: 5px;
-  background: ${({ isToday }) => (isToday ? 'var(--accent-color)' : 'transparent')};
-  color: ${({ isToday }) => (isToday ? 'var(--primary-bg)' : 'var(--text-color)')};
-  opacity: ${({ isCurrentMonth }) => (isCurrentMonth ? 1 : 0.4)};
-  font-size: 0.95em;
-  font-weight: ${({ isToday }) => (isToday ? 'bold' : 'normal')};
+  border-radius: 6px;
+  border: 1px solid
+    ${({ $isSelected, $isToday }) =>
+      $isSelected && !$isToday ? 'var(--accent-color)' : 'transparent'};
+  background: ${({ $isToday }) => ($isToday ? 'var(--accent-color)' : 'transparent')};
+  color: ${({ $isToday }) => ($isToday ? '#0b1120' : 'var(--text-color)')};
+  opacity: ${({ $isCurrentMonth }) => ($isCurrentMonth ? 1 : 0)};
+  pointer-events: ${({ $isCurrentMonth }) => ($isCurrentMonth ? 'auto' : 'none')};
+  font-size: 12px;
+  font-weight: ${({ $isToday }) => ($isToday ? 700 : 400)};
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+
+  &:hover {
+    background: ${({ $isToday }) =>
+      $isToday ? 'var(--accent-color)' : 'rgba(255, 255, 255, 0.08)'};
+  }
 `;
+
+const daysOfWeek = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 const ClockWidget: React.FC = () => {
-  const [time, setTime] = useState(new Date());
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const [time, setTime] = useState(() => new Date());
+  const [currentMonth, setCurrentMonth] = useState(() => new Date().getMonth());
+  const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   useEffect(() => {
     const timerId = setInterval(() => {
@@ -107,14 +142,16 @@ const ClockWidget: React.FC = () => {
     return () => clearInterval(timerId);
   }, []);
 
-  const formattedTime = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const formattedDate = time.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-
-  const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  const formattedTime = time.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const formattedDate = time.toLocaleDateString([], {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
 
   const generateCalendarDays = (year: number, month: number) => {
     const firstDayOfMonth = new Date(year, month, 1);
@@ -122,45 +159,44 @@ const ClockWidget: React.FC = () => {
     const numDaysInMonth = lastDayOfMonth.getDate();
     const firstDayOfWeek = firstDayOfMonth.getDay();
 
-    const days = [];
-
-    for (let i = 0; i < firstDayOfWeek; i++) {
-      days.push(null);
-    }
-
-    for (let i = 1; i <= numDaysInMonth; i++) {
-      days.push(i);
-    }
-
-    while (days.length < 42) {
-      days.push(null);
-    }
+    const days: Array<number | null> = [];
+    for (let i = 0; i < firstDayOfWeek; i++) days.push(null);
+    for (let i = 1; i <= numDaysInMonth; i++) days.push(i);
+    while (days.length < 42) days.push(null);
     return days;
   };
 
   const goToPreviousMonth = () => {
-    setCurrentMonth(prevMonth => {
-      if (prevMonth === 0) {
-        setCurrentYear(prevYear => prevYear - 1);
-        return 11;
-      }
-      return prevMonth - 1;
-    });
+    setSelectedDay(null);
+    if (currentMonth === 0) {
+      setCurrentMonth(11);
+      setCurrentYear((y) => y - 1);
+    } else {
+      setCurrentMonth((m) => m - 1);
+    }
   };
 
   const goToNextMonth = () => {
-    setCurrentMonth(prevMonth => {
-      if (prevMonth === 11) {
-        setCurrentYear(prevYear => prevYear + 1);
-        return 0;
-      }
-      return prevMonth + 1;
-    });
+    setSelectedDay(null);
+    if (currentMonth === 11) {
+      setCurrentMonth(0);
+      setCurrentYear((y) => y + 1);
+    } else {
+      setCurrentMonth((m) => m + 1);
+    }
+  };
+
+  const jumpToToday = () => {
+    const now = new Date();
+    setCurrentMonth(now.getMonth());
+    setCurrentYear(now.getFullYear());
+    setSelectedDay(now.getDate());
   };
 
   const calendarDays = generateCalendarDays(currentYear, currentMonth);
   const today = new Date();
-  const isCurrentMonthAndYear = today.getMonth() === currentMonth && today.getFullYear() === currentYear;
+  const isCurrentMonthAndYear =
+    today.getMonth() === currentMonth && today.getFullYear() === currentYear;
 
   return (
     <ClockWidgetContainer>
@@ -169,12 +205,25 @@ const ClockWidget: React.FC = () => {
 
       <CalendarContainer>
         <CalendarHeader>
-          <NavButton onClick={goToPreviousMonth}>&lt;</NavButton>
-          <div>{monthNames[currentMonth]} {currentYear}</div>
-          <NavButton onClick={goToNextMonth}>&gt;</NavButton>
+          <span>
+            {monthNames[currentMonth]} {currentYear}
+          </span>
+          <HeaderNav>
+            {!isCurrentMonthAndYear && (
+              <NavButton onClick={jumpToToday} title="Jump to today">
+                Today
+              </NavButton>
+            )}
+            <NavButton onClick={goToPreviousMonth} aria-label="Previous month">
+              ‹
+            </NavButton>
+            <NavButton onClick={goToNextMonth} aria-label="Next month">
+              ›
+            </NavButton>
+          </HeaderNav>
         </CalendarHeader>
         <DaysOfWeek>
-          {daysOfWeek.map(day => (
+          {daysOfWeek.map((day) => (
             <DayName key={day}>{day}</DayName>
           ))}
         </DaysOfWeek>
@@ -182,10 +231,12 @@ const ClockWidget: React.FC = () => {
           {calendarDays.map((day, index) => (
             <CalendarDay
               key={index}
-              isCurrentMonth={day !== null}
-              isToday={isCurrentMonthAndYear && day === today.getDate()}
+              $isCurrentMonth={day !== null}
+              $isToday={isCurrentMonthAndYear && day === today.getDate()}
+              $isSelected={day !== null && selectedDay === day}
+              onClick={() => day && setSelectedDay(day)}
             >
-              {day}
+              {day ?? ''}
             </CalendarDay>
           ))}
         </CalendarGrid>
